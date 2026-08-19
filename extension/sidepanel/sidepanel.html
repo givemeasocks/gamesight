@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>PlaySight</title>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">PS</div>
+    <div class="brand-text">
+      <div class="name">PlaySight</div>
+      <div class="sub" id="tabHint">플레이스토어 리뷰 분석</div>
+    </div>
+  </div>
+  <button type="button" class="icon-btn" id="openOptionsBtn" title="설정">⚙</button>
+</div>
+
+<main class="wrap">
+
+  <section class="card" id="setupCard">
+    <div class="card-title">수집 설정</div>
+
+    <div class="field">
+      <label for="maxCount">최대 수집 건수</label>
+      <input type="number" id="maxCount" min="20" max="3000" step="20" value="300">
+    </div>
+
+    <div class="field">
+      <label for="days">수집 기간 (최근 N일, 비우면 제한 없음)</label>
+      <input type="number" id="days" min="1" max="365" placeholder="예: 30">
+    </div>
+
+    <div class="field">
+      <label>별점 필터 (선택 안 하면 전체)</label>
+      <div class="star-filter" id="starFilter">
+        <label class="chip-check"><input type="checkbox" value="5">★5</label>
+        <label class="chip-check"><input type="checkbox" value="4">★4</label>
+        <label class="chip-check"><input type="checkbox" value="3">★3</label>
+        <label class="chip-check"><input type="checkbox" value="2">★2</label>
+        <label class="chip-check"><input type="checkbox" value="1">★1</label>
+      </div>
+    </div>
+
+    <div class="field checkbox-field">
+      <label class="checkbox-label">
+        <input type="checkbox" id="sortRecent" checked>
+        최신순 정렬 자동 적용 (기간 필터 정확도 향상)
+      </label>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="startBtn">분석 시작</button>
+      <button type="button" class="btn btn-secondary" id="cancelBtn" hidden>취소</button>
+    </div>
+
+    <div class="status-line" id="setupStatus"></div>
+  </section>
+
+  <section class="card" id="progressCard" hidden>
+    <div class="card-title">진행 상황</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label">
+      <span id="progressPhase">대기 중</span>
+      <span id="progressCount"></span>
+    </div>
+    <div class="status-line" id="progressMessage"></div>
+    <ul class="warning-list" id="warningList"></ul>
+  </section>
+
+  <section class="card" id="resultCard" hidden>
+    <div class="card-title">
+      결과 요약
+      <span class="tag" id="resultMeta"></span>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat"><div class="label">총 리뷰</div><div class="value" id="statTotal">-</div></div>
+      <div class="stat"><div class="label">평균 별점</div><div class="value" id="statAvgRating">-</div></div>
+      <div class="stat pos"><div class="label">긍정</div><div class="value" id="statPos">-</div></div>
+      <div class="stat neg"><div class="label">부정</div><div class="value" id="statNeg">-</div></div>
+      <div class="stat neu"><div class="label">중립</div><div class="value" id="statNeu">-</div></div>
+    </div>
+
+    <div class="mismatch-note" id="mismatchNote" hidden></div>
+  </section>
+
+  <section class="card table-card" id="listCard" hidden>
+    <div class="table-head">
+      <div class="card-title" style="margin-bottom:0;">리뷰 원문</div>
+      <div class="sentiment-filters" id="sentimentFilters">
+        <div class="sf-btn active" data-filter="all">전체</div>
+        <div class="sf-btn" data-filter="positive">긍정</div>
+        <div class="sf-btn" data-filter="negative">부정</div>
+        <div class="sf-btn" data-filter="neutral">중립</div>
+      </div>
+    </div>
+    <div class="review-list" id="reviewList"></div>
+  </section>
+
+</main>
+
+<script type="module" src="sidepanel.js"></script>
+</body>
+</html>

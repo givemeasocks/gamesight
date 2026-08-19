@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>PlaySight — 리뷰 분석 대시보드 (목업)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root{
+  --bg: #0E1015;
+  --panel: #171A21;
+  --panel-alt: #1C2028;
+  --border: #262B35;
+  --text: #ECE9E1;
+  --text-dim: #8B909D;
+  --text-faint: #565C69;
+  --positive: #33D6B0;
+  --positive-dim: rgba(51,214,176,0.14);
+  --negative: #FF6B7A;
+  --negative-dim: rgba(255,107,122,0.14);
+  --neutral: #F0B94D;
+  --accent: #9C8CFF;
+  --accent-dim: rgba(156,140,255,0.14);
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+body{
+  background: var(--bg);
+  color: var(--text);
+  font-family:'Inter',sans-serif;
+  padding: 28px;
+  min-height:100vh;
+}
+
+.browser-tab{
+  display:flex; align-items:center; gap:8px;
+  width:fit-content;
+  background: var(--panel-alt);
+  border:1px solid var(--border);
+  border-bottom:none;
+  border-radius:10px 10px 0 0;
+  padding:8px 16px 7px;
+  font-size:12px;
+  color: var(--text-dim);
+  margin-bottom:-1px;
+}
+.browser-tab .dot{ width:7px; height:7px; border-radius:50%; background:var(--accent); }
+
+.app-frame{
+  border:1px solid var(--border);
+  border-radius:0 12px 12px 12px;
+  background: var(--bg);
+  overflow:hidden;
+}
+
+/* header */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 26px;
+  border-bottom:1px solid var(--border);
+  background: linear-gradient(180deg, #14161D, #0E1015);
+}
+.brand{ display:flex; align-items:center; gap:12px; }
+.brand-mark{
+  width:32px; height:32px; border-radius:8px;
+  background: linear-gradient(135deg, var(--accent), var(--positive));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Sora',sans-serif; font-weight:800; font-size:15px; color:#0E1015;
+}
+.brand-text .name{ font-family:'Sora',sans-serif; font-weight:700; font-size:16px; letter-spacing:0.02em; }
+.brand-text .sub{ font-size:11.5px; color:var(--text-dim); margin-top:1px; }
+
+.filters{ display:flex; align-items:center; gap:10px; }
+.filter-chip{
+  display:flex; align-items:center; gap:7px;
+  background: var(--panel); border:1px solid var(--border);
+  padding:8px 13px; border-radius:8px; font-size:12.5px; color:var(--text-dim);
+}
+.filter-chip strong{ color:var(--text); font-weight:600; }
+.filter-chip svg{ width:11px; height:11px; opacity:0.6; }
+
+.export-btn{
+  display:flex; align-items:center; gap:7px;
+  background: var(--positive); color:#08211A; border:none;
+  font-family:'Inter',sans-serif; font-weight:600; font-size:12.5px;
+  padding:9px 15px; border-radius:8px; cursor:pointer;
+}
+
+/* stats row */
+.stats-row{
+  display:grid; grid-template-columns: repeat(5,1fr); gap:1px;
+  background: var(--border);
+  border-bottom:1px solid var(--border);
+}
+.stat{
+  background: var(--panel-alt); padding:16px 22px;
+}
+.stat .label{ font-size:11.5px; color:var(--text-dim); margin-bottom:8px; }
+.stat .value{ font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:700; }
+.stat .trend{ font-size:11px; margin-top:5px; color:var(--text-faint); }
+.stat.pos .value{ color:var(--positive); }
+.stat.neg .value{ color:var(--negative); }
+.stat.neu .value{ color:var(--neutral); }
+.up{ color:var(--positive); }
+.down{ color:var(--negative); }
+
+/* main grid */
+.main-grid{
+  display:grid;
+  grid-template-columns: 300px 1fr 300px;
+  gap:1px;
+  background: var(--border);
+}
+.col{ display:flex; flex-direction:column; gap:1px; }
+
+.card{
+  background: var(--panel); padding:18px 20px;
+}
+.card-title{
+  font-family:'Sora',sans-serif; font-size:12.5px; font-weight:600;
+  color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em;
+  margin-bottom:14px; display:flex; align-items:center; justify-content:space-between;
+}
+.card-title .tag{ font-size:10px; padding:2px 7px; border-radius:20px; background:var(--panel-alt); color:var(--text-faint); text-transform:none; letter-spacing:0; }
+
+/* donut */
+.donut-wrap{ display:flex; align-items:center; gap:16px; }
+.donut{
+  width:118px; height:118px; border-radius:50%; position:relative; flex-shrink:0;
+  background: conic-gradient(var(--positive) 0% 68%, var(--negative) 68% 90%, var(--neutral) 90% 100%);
+}
+.donut::after{
+  content:''; position:absolute; inset:16px; border-radius:50%; background:var(--panel);
+}
+.donut-center{
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+.donut-center .n{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:17px; }
+.donut-center .l{ font-size:9.5px; color:var(--text-dim); }
+.legend{ display:flex; flex-direction:column; gap:9px; font-size:12px; }
+.legend-item{ display:flex; align-items:center; gap:8px; }
+.legend-dot{ width:8px; height:8px; border-radius:50%; }
+.legend-item .pct{ margin-left:auto; font-family:'JetBrains Mono',monospace; color:var(--text-dim); }
+
+/* timeline */
+.timeline-chart{ margin-top:4px; }
+.timeline-legend{ display:flex; gap:14px; margin-top:10px; font-size:11px; color:var(--text-dim); }
+.timeline-legend span{ display:inline-flex; align-items:center; gap:5px; }
+.tl-swatch{ width:14px; height:2px; display:inline-block; }
+
+/* mindmap */
+.mindmap-card{ min-height:340px; position:relative; }
+
+/* insight box */
+.insight-list{ display:flex; flex-direction:column; gap:11px; }
+.insight-row{ display:flex; gap:9px; font-size:12.5px; line-height:1.55; }
+.insight-num{
+  font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700;
+  color:var(--accent); background:var(--accent-dim); border-radius:5px;
+  width:18px; height:18px; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; margin-top:1px;
+}
+.insight-row b{ color:var(--positive); font-weight:600; }
+.insight-row b.warn{ color:var(--negative); }
+
+.priority-callout{
+  margin-top:14px; padding:12px 13px; border-radius:9px;
+  background: var(--negative-dim); border:1px solid rgba(255,107,122,0.25);
+}
+.priority-callout .k{ font-size:10.5px; color:var(--negative); font-weight:600; letter-spacing:0.04em; margin-bottom:5px; }
+.priority-callout .v{ font-size:12px; line-height:1.5; color:var(--text); }
+
+.chip-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.chip{ font-size:11px; padding:5px 10px; border-radius:20px; border:1px solid var(--border); color:var(--text-dim); }
+.chip.hot{ border-color:rgba(255,107,122,0.35); color:var(--negative); background:var(--negative-dim); }
+
+/* table */
+.table-card{ grid-column: 1 / -1; padding:0; background:var(--panel); }
+.table-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 20px; border-bottom:1px solid var(--border);
+}
+.search-box{
+  display:flex; align-items:center; gap:8px;
+  background:var(--panel-alt); border:1px solid var(--border); border-radius:8px;
+  padding:7px 12px; font-size:12px; color:var(--text-faint); width:220px;
+}
+.sentiment-filters{ display:flex; gap:6px; }
+.sf-btn{ font-size:11px; padding:6px 11px; border-radius:7px; border:1px solid var(--border); color:var(--text-dim); }
+.sf-btn.active{ background:var(--panel-alt); color:var(--text); border-color:var(--accent); }
+
+table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+thead th{
+  text-align:left; padding:10px 20px; font-weight:500; color:var(--text-faint);
+  font-size:11px; text-transform:uppercase; letter-spacing:0.04em;
+  border-bottom:1px solid var(--border);
+}
+tbody td{ padding:12px 20px; border-bottom:1px solid var(--border); vertical-align:top; }
+tbody tr:last-child td{ border-bottom:none; }
+.sent-badge{
+  display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600;
+  padding:3px 8px; border-radius:6px;
+}
+.sent-badge.p{ background:var(--positive-dim); color:var(--positive); }
+.sent-badge.n{ background:var(--negative-dim); color:var(--negative); }
+.sent-badge.u{ background:rgba(240,185,77,0.14); color:var(--neutral); }
+.stars{ color:var(--neutral); font-size:11.5px; letter-spacing:1px; }
+.review-text{ color:var(--text-dim); max-width:420px; line-height:1.5; }
+.kw-tags{ display:flex; gap:5px; flex-wrap:wrap; }
+.kw-tag{ font-size:10.5px; padding:2px 7px; border-radius:5px; background:var(--panel-alt); color:var(--text-faint); }
+.date-col{ color:var(--text-faint); font-family:'JetBrains Mono',monospace; font-size:11.5px; white-space:nowrap; }
+
+.footnote{
+  padding:14px 26px; font-size:11px; color:var(--text-faint); border-top:1px solid var(--border);
+  display:flex; justify-content:space-between;
+}
+</style>
+</head>
+<body>
+
+<div class="browser-tab"><div class="dot"></div>PlaySight — 리뷰 분석 대시보드</div>
+<div class="app-frame">
+
+  <!-- 헤더 -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">PS</div>
+      <div class="brand-text">
+        <div class="name">PlaySight</div>
+        <div class="sub">던전스퀘어 모바일 · 플레이스토어 리뷰 분석</div>
+      </div>
+    </div>
+    <div class="filters">
+      <div class="filter-chip">기간 <strong>최근 30일</strong></div>
+      <div class="filter-chip">버전 <strong>v3.2.1 이후</strong></div>
+      <div class="filter-chip">정렬 <strong>최신순</strong></div>
+      <button class="export-btn">↓ 엑셀로 내보내기</button>
+    </div>
+  </div>
+
+  <!-- 통계 요약 -->
+  <div class="stats-row">
+    <div class="stat">
+      <div class="label">총 수집 리뷰</div>
+      <div class="value">2,481건</div>
+      <div class="trend">전월 대비 <span class="up">▲ 312건</span></div>
+    </div>
+    <div class="stat">
+      <div class="label">평균 별점</div>
+      <div class="value">4.2 ★</div>
+      <div class="trend">전월 대비 <span class="up">▲ 0.1</span></div>
+    </div>
+    <div class="stat pos">
+      <div class="label">긍정 비율</div>
+      <div class="value">68%</div>
+      <div class="trend">1,687건</div>
+    </div>
+    <div class="stat neg">
+      <div class="label">부정 비율</div>
+      <div class="value">22%</div>
+      <div class="trend"><span class="up" style="color:var(--negative)">▲ 4%p</span> 전월 대비 상승</div>
+    </div>
+    <div class="stat neu">
+      <div class="label">중립 비율</div>
+      <div class="value">10%</div>
+      <div class="trend">248건</div>
+    </div>
+  </div>
+
+  <!-- 메인 그리드 -->
+  <div class="main-grid">
+
+    <!-- 좌측: 감성 도넛 + 시계열 -->
+    <div class="col">
+      <div class="card">
+        <div class="card-title">감성 비율</div>
+        <div class="donut-wrap">
+          <div class="donut">
+            <div class="donut-center"><span class="n">68%</span><span class="l">긍정</span></div>
+          </div>
+          <div class="legend">
+            <div class="legend-item"><span class="legend-dot" style="background:var(--positive)"></span>긍정<span class="pct">68%</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--negative)"></span>부정<span class="pct">22%</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--neutral)"></span>중립<span class="pct">10%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">일자별 추이 <span class="tag">최근 14일</span></div>
+        <div class="timeline-chart">
+          <svg viewBox="0 0 260 100" width="100%" height="100">
+            <line x1="0" y1="20" x2="260" y2="20" stroke="#262B35" stroke-width="1"/>
+            <line x1="0" y1="50" x2="260" y2="50" stroke="#262B35" stroke-width="1"/>
+            <line x1="0" y1="80" x2="260" y2="80" stroke="#262B35" stroke-width="1"/>
+            <polyline points="0,55 20,50 40,52 60,45 80,48 100,38 120,42 140,30 160,35 180,25 200,28 220,20 240,22 260,18"
+              fill="none" stroke="#33D6B0" stroke-width="2.2"/>
+            <polyline points="0,75 20,72 40,78 60,74 80,70 100,72 120,65 140,68 160,60 180,63 200,58 220,55 240,52 260,50"
+              fill="none" stroke="#FF6B7A" stroke-width="2.2"/>
+          </svg>
+        </div>
+        <div class="timeline-legend">
+          <span><i class="tl-swatch" style="background:var(--positive)"></i>긍정 언급</span>
+          <span><i class="tl-swatch" style="background:var(--negative)"></i>부정 언급</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 중앙: 키워드 마인드맵 -->
+    <div class="col">
+      <div class="card mindmap-card" style="flex:1;">
+        <div class="card-title">키워드 연관 마인드맵 <span class="tag">노드 클릭 시 원문 필터</span></div>
+        <svg viewBox="0 0 460 300" width="100%" height="290">
+          <!-- connecting lines -->
+          <line x1="230" y1="150" x2="120" y2="80"  stroke="#2A2F3A" stroke-width="1.5"/>
+          <line x1="230" y1="150" x2="330" y2="70"  stroke="#2A2F3A" stroke-width="1.5"/>
+          <line x1="230" y1="150" x2="90"  y2="190" stroke="#2A2F3A" stroke-width="1.5"/>
+          <line x1="230" y1="150" x2="360" y2="200" stroke="#2A2F3A" stroke-width="1.5"/>
+          <line x1="230" y1="150" x2="200" y2="250" stroke="#2A2F3A" stroke-width="1.5"/>
+          <line x1="230" y1="150" x2="340" y2="130" stroke="#2A2F3A" stroke-width="1.5"/>
+          <line x1="120" y1="80" x2="90" y2="190" stroke="#20242D" stroke-width="1"/>
+          <line x1="330" y1="70" x2="340" y2="130" stroke="#20242D" stroke-width="1"/>
+
+          <!-- center node -->
+          <circle cx="230" cy="150" r="30" fill="#9C8CFF" opacity="0.18"/>
+          <circle cx="230" cy="150" r="20" fill="#9C8CFF"/>
+          <text x="230" y="154" text-anchor="middle" font-family="Sora" font-size="11" font-weight="700" fill="#0E1015">전체 리뷰</text>
+
+          <!-- keyword nodes -->
+          <circle cx="120" cy="80" r="26" fill="#FF6B7A" opacity="0.85"/>
+          <text x="120" y="84" text-anchor="middle" font-family="Inter" font-size="12" font-weight="600" fill="#0E1015">과금</text>
+
+          <circle cx="330" cy="70" r="22" fill="#FF6B7A" opacity="0.7"/>
+          <text x="330" y="74" text-anchor="middle" font-family="Inter" font-size="11" font-weight="600" fill="#0E1015">밸런스</text>
+
+          <circle cx="90" cy="190" r="20" fill="#FF6B7A" opacity="0.6"/>
+          <text x="90" y="194" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="600" fill="#0E1015">버그</text>
+
+          <circle cx="360" cy="200" r="24" fill="#33D6B0" opacity="0.85"/>
+          <text x="360" y="204" text-anchor="middle" font-family="Inter" font-size="11.5" font-weight="600" fill="#0E1015">그래픽</text>
+
+          <circle cx="200" cy="250" r="18" fill="#33D6B0" opacity="0.6"/>
+          <text x="200" y="254" text-anchor="middle" font-family="Inter" font-size="10" font-weight="600" fill="#0E1015">이벤트</text>
+
+          <circle cx="340" cy="130" r="16" fill="#F0B94D" opacity="0.75"/>
+          <text x="340" y="134" text-anchor="middle" font-family="Inter" font-size="9.5" font-weight="600" fill="#0E1015">매칭</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 우측: 핵심 인사이트 -->
+    <div class="col">
+      <div class="card" style="flex:1;">
+        <div class="card-title">핵심 인사이트 <span class="tag">AI 요약 · 5줄</span></div>
+        <div class="insight-list">
+          <div class="insight-row"><span class="insight-num">1</span>전반적으로 <b>긍정 반응이 우세</b>하며 그래픽·연출에 대한 호평이 다수 확인됨.</div>
+          <div class="insight-row"><span class="insight-num">2</span>가장 많이 언급된 긍정 포인트는 <b>신규 이벤트 콘텐츠</b>와 캐릭터 디자인.</div>
+          <div class="insight-row"><span class="insight-num">3</span>가장 많이 언급된 불만은 <b class="warn">과금 구조</b>와 <b class="warn">밸런스 붕괴</b>, v3.2.1 이후 급증.</div>
+          <div class="insight-row"><span class="insight-num">4</span>부정 언급 증가 추세는 <b class="warn">결제 이탈 위험 신호</b>로 해석 가능.</div>
+          <div class="insight-row"><span class="insight-num">5</span>우선 개선 제안: <b>확률형 아이템 확률 공개 강화</b> 및 밸런스 패치 우선 검토.</div>
+        </div>
+
+        <div class="priority-callout">
+          <div class="k">⚠ 우선순위 개선 제안</div>
+          <div class="v">"과금 유도" 관련 부정 리뷰가 전주 대비 40% 증가 — 다음 스프린트 최우선 검토 권장</div>
+        </div>
+
+        <div class="chip-row">
+          <span class="chip hot"># 과금 유도</span>
+          <span class="chip hot"># 밸런스 붕괴</span>
+          <span class="chip"># 신규 이벤트</span>
+          <span class="chip"># 그래픽 호평</span>
+          <span class="chip"># 매칭 대기</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하단: 리뷰 원문 테이블 -->
+    <div class="card table-card">
+      <div class="table-head">
+        <div class="card-title" style="margin-bottom:0;">리뷰 원문 <span class="tag">2,481건</span></div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <div class="sentiment-filters">
+            <div class="sf-btn active">전체</div>
+            <div class="sf-btn">긍정</div>
+            <div class="sf-btn">부정</div>
+            <div class="sf-btn">중립</div>
+          </div>
+          <div class="search-box">🔍 키워드로 검색...</div>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:80px;">감성</th>
+            <th style="width:70px;">별점</th>
+            <th>리뷰 내용</th>
+            <th style="width:160px;">키워드</th>
+            <th style="width:100px;">작성일</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="sent-badge n">● 부정</span></td>
+            <td><span class="stars">★★☆☆☆</span></td>
+            <td class="review-text">업데이트 이후 확률형 아이템 확률이 더 낮아진 것 같아요. 과금 안 하면 진행이 거의 불가능한 수준...</td>
+            <td class="kw-tags"><span class="kw-tag">과금</span><span class="kw-tag">확률</span></td>
+            <td class="date-col">2026-08-17</td>
+          </tr>
+          <tr>
+            <td><span class="sent-badge p">● 긍정</span></td>
+            <td><span class="stars">★★★★★</span></td>
+            <td class="review-text">이번 시즌 이벤트 연출 진짜 좋아요! 그래픽 퀄리티도 계속 올라가는 게 느껴집니다.</td>
+            <td class="kw-tags"><span class="kw-tag">이벤트</span><span class="kw-tag">그래픽</span></td>
+            <td class="date-col">2026-08-17</td>
+          </tr>
+          <tr>
+            <td><span class="sent-badge n">● 부정</span></td>
+            <td><span class="stars">★★☆☆☆</span></td>
+            <td class="review-text">밸런스 패치 후 특정 클래스만 너무 강해져서 PvP가 재미없어졌습니다. 빠른 수정 부탁드려요.</td>
+            <td class="kw-tags"><span class="kw-tag">밸런스</span><span class="kw-tag">PvP</span></td>
+            <td class="date-col">2026-08-16</td>
+          </tr>
+          <tr>
+            <td><span class="sent-badge u">● 중립</span></td>
+            <td><span class="stars">★★★☆☆</span></td>
+            <td class="review-text">전체적으로 나쁘진 않은데 매칭 대기시간이 좀 긴 편이에요. 개선되면 좋겠습니다.</td>
+            <td class="kw-tags"><span class="kw-tag">매칭</span></td>
+            <td class="date-col">2026-08-16</td>
+          </tr>
+          <tr>
+            <td><span class="sent-badge p">● 긍정</span></td>
+            <td><span class="stars">★★★★★</span></td>
+            <td class="review-text">캐릭터 커스터마이징 옵션이 다양해져서 너무 만족스러워요. 앞으로도 기대됩니다.</td>
+            <td class="kw-tags"><span class="kw-tag">커스터마이징</span></td>
+            <td class="date-col">2026-08-15</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="footnote">
+        <span>표시 5 / 2,481건</span>
+        <span>데이터 갱신: 2026-08-19 09:42 · Gemini 3.7 Flash 기반 분석</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

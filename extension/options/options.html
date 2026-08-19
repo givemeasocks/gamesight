@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>PlaySight 설정</title>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">PS</div>
+    <div class="brand-text">
+      <div class="name">PlaySight</div>
+      <div class="sub">설정</div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="card">
+    <div class="card-title">Gemini API 키 <span class="tag">BYOK</span></div>
+
+    <div class="field">
+      <label for="apiKey">API 키</label>
+      <div class="key-row">
+        <input type="password" id="apiKey" placeholder="AIza..." autocomplete="off" spellcheck="false">
+        <button type="button" class="btn btn-secondary" id="toggleVisibility">표시</button>
+      </div>
+      <div class="hint">
+        이 키는 기기 내(<code>chrome.storage.local</code>)에만 저장되며, PlaySight 서버로 전송되지 않습니다.
+        Gemini API 키는 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에서 발급받을 수 있습니다.
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="model">모델</label>
+      <input type="text" id="model" placeholder="gemini-flash-latest">
+      <div class="hint">감성분석에 사용할 Gemini 모델 ID. 기본값은 최신 Flash 계열입니다.</div>
+    </div>
+
+    <div class="field checkbox-field">
+      <label class="checkbox-label">
+        <input type="checkbox" id="maskAuthor" checked>
+        리뷰 작성자 닉네임 마스킹 (예: 홍길동 → 홍***)
+      </label>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="saveBtn">저장</button>
+      <button type="button" class="btn btn-secondary" id="testBtn">연결 테스트</button>
+      <button type="button" class="btn btn-danger" id="clearBtn">키 삭제</button>
+    </div>
+
+    <div class="status-line" id="statusLine"></div>
+  </div>
+</main>
+
+<script type="module" src="options.js"></script>
+</body>
+</html>

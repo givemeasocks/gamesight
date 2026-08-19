@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "PlaySight — 플레이스토어 리뷰 분석기",
+  "version": "0.1.0",
+  "description": "구글 플레이스토어 게임 리뷰를 수집하고 Gemini로 감성 분석까지 수행하는 내부용 도구 (Phase 1: 수집 + 감성분석)",
+
+  "permissions": ["storage", "activeTab", "scripting", "sidePanel", "debugger", "unlimitedStorage"],
+  "host_permissions": [
+    "https://play.google.com/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+
+  "background": {
+    "service_worker": "background/background.js",
+    "type": "module"
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["https://play.google.com/store/apps/details*"],
+      "js": ["content/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "action": {
+    "default_title": "PlaySight — 리뷰 분석 시작",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+
+  "options_page": "options/options.html",
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
